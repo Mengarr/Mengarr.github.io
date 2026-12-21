@@ -1,0 +1,35 @@
+---
+title: "Roh's Blog"
+listing:
+  - id: recent-posts
+    contents: ["posts/*.qmd", "posts/*/index.qmd", "!posts/index.qmd"]
+    type: default
+    sort: "date desc"
+    max-items: 3
+    fields: [image, date, title, description]
+    image-height: "120px"
+  - id: all-projects
+    contents: ["projects/*/index.qmd"]
+    type: grid
+    sort: "date desc"
+    fields: [image, date, title, description, categories]
+    image-height: "160px"
+toc: false
+grid:
+  # This page has no TOC, so Quarto's grid would leave the left sidebar
+  # columns reserved but empty, pushing the body right of centre.
+  sidebar-width: 0px
+  margin-width: 0px
+---
+
+## Projects
+
+::: {#all-projects}
+:::
+
+## Recent posts
+
+::: {#recent-posts}
+:::
+
+[All posts →](posts/index.qmd)

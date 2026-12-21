@@ -1,0 +1,19 @@
+# Quarto's jupyter engine
+ipykernel
+jupyter-cache     # per-cell caching for `cache: true`
+nbclient
+nbformat
+pyyaml
+
+# Document content
+matplotlib
+numpy
+pandas
+plotly<7          # keep plotly.js v3, matching the CDN build we
+                  # load ourselves in _includes/_deferred-figures.html
+
+# For claude :) — not needed to render the site. Kaleido exports a plotly
+# figure to a static PNG (via headless Chromium) so a 3D scene or camera angle
+# can be eyeballed without opening the built page. Nothing in _includes or the
+# .qmd cells imports it.
+kaleido

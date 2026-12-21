@@ -1,0 +1,12 @@
+---
+title: "About"
+description: "About this blog."
+toc: false
+grid:
+  # This page has no TOC, so Quarto's grid would leave the left sidebar
+  # columns reserved but empty, pushing the body right of centre.
+  sidebar-width: 0px
+  margin-width: 0px
+---
+
+

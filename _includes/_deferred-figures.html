@@ -1,0 +1,164 @@
+<script src="https://cdn.plot.ly/plotly-3.7.0.min.js" charset="utf-8"></script>
+
+<style>
+  /* Colour comes from the palette in _themes/*.scss, which defines --site-*
+     on :root in the dark bundle only. The fallbacks cover light mode, where
+     that stylesheet is inactive. Switching palettes needs no change here. */
+  .deferred-figure {
+    --df-surface: var(--site-surface, #f4f6f8);
+    --df-border:  var(--site-border,  #ccd2d9);
+    --df-muted:   var(--site-muted,   #6c757d);
+    --df-accent:  var(--site-accent,  #2780e3);
+    margin: 1.5rem 0;
+  }
+  .deferred-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--df-border);
+    border-radius: 0.5rem;
+    background: var(--df-surface);
+    text-align: center;
+  }
+  .deferred-note {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--df-muted);
+  }
+  .deferred-btn {
+    padding: 0.45rem 1.1rem;
+    font-size: 0.95rem;
+    border: 1px solid var(--df-accent);
+    border-radius: 0.375rem;
+    background: var(--df-accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .deferred-btn:hover { filter: brightness(0.92); }
+  .deferred-btn[disabled] { opacity: 0.6; cursor: progress; }
+  .deferred-unload {
+    display: block;
+    margin: 0.4rem 0 0 auto;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--df-border);
+    border-radius: 0.3rem;
+    background: transparent;
+    color: var(--df-muted);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  // -------------------------------------------------------------------------
+  // Theme bridge. Quarto's toggle swaps `quarto-light` / `quarto-dark` on
+  // <body>; plotly figures carry a baked-in template, so they need repainting.
+  // -------------------------------------------------------------------------
+
+  window.quartoIsDark = function () {
+    return document.body.classList.contains("quarto-dark");
+  };
+
+  function token(name, fallback) {
+    var v = getComputedStyle(document.body).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  function plotlyThemePatch(dark) {
+    // Same source of truth as the CSS: the palette's custom properties.
+    var fg = token("--site-text", dark ? "#e8ecf5" : "#212529");
+    var grid = token("--site-border", dark ? "#333a45" : "#d5d9de");
+    var clear = "rgba(0,0,0,0)";   // transparent: inherit the page background
+    var series = [1, 2, 3, 4]
+      .map(function (i) { return token("--site-series-" + i, ""); })
+      .filter(Boolean);
+
+    var patch = {
+      "paper_bgcolor": clear,
+      "plot_bgcolor": clear,
+      "font.color": fg,
+      "legend.font.color": fg,
+      "xaxis.gridcolor": grid, "xaxis.zerolinecolor": grid, "xaxis.linecolor": grid,
+      "yaxis.gridcolor": grid, "yaxis.zerolinecolor": grid, "yaxis.linecolor": grid,
+      "scene.xaxis.color": fg, "scene.yaxis.color": fg, "scene.zaxis.color": fg,
+      "scene.xaxis.gridcolor": grid,
+      "scene.yaxis.gridcolor": grid,
+      "scene.zaxis.gridcolor": grid,
+      "scene.xaxis.backgroundcolor": clear,
+      "scene.yaxis.backgroundcolor": clear,
+      "scene.zaxis.backgroundcolor": clear
+    };
+    // Applies to traces that have not been given an explicit colour.
+    if (series.length) patch["colorway"] = series;
+    return patch;
+  }
+
+  window.applyPlotlyTheme = function (root) {
+    var patch = plotlyThemePatch(window.quartoIsDark());
+    // plotly.py stamps `plotly-graph-div`; Plotly.newPlot on a bare div (our
+    // deferred figures) only ever adds `js-plotly-plot`. Match both.
+    var plots = (root || document).querySelectorAll(
+      ".js-plotly-plot, .plotly-graph-div");
+    plots.forEach(function (div) {
+      if (div._fullLayout) Plotly.relayout(div, patch);
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // Repaint whenever the toggle rewrites the body class.
+    new MutationObserver(function () {
+      window.applyPlotlyTheme();
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // plotly.py mounts its plots through require.js, which can settle after
+    // DOMContentLoaded — sweep a few times so a dark first load isn't missed.
+    [0, 150, 600, 1500].forEach(function (delay) {
+      setTimeout(window.applyPlotlyTheme, delay);
+    });
+  });
+
+  window.loadDeferredFigure = function (uid) {
+    var btn = document.getElementById("btn-" + uid);
+    var placeholder = document.getElementById("ph-" + uid);
+    var target = document.getElementById("plot-" + uid);
+    var spec = JSON.parse(document.getElementById("spec-" + uid).textContent);
+
+    btn.disabled = true;
+    btn.textContent = "Rendering…";
+
+    // Yield a frame so the button state paints before the (blocking) render.
+    requestAnimationFrame(function () {
+      // The target must be visible *before* newPlot: plotly sizes itself from
+      // the container's measured width, and a display:none div measures zero,
+      // so it would fall back to its default width and overflow the article.
+      placeholder.style.display = "none";
+      target.style.display = "";
+
+      Plotly.newPlot(target, spec.data, spec.layout, { responsive: true }).then(function () {
+        if (spec.frames && spec.frames.length) {
+          return Plotly.addFrames(target, spec.frames);
+        }
+      }).then(function () {
+        document.getElementById("unload-" + uid).style.display = "";
+        window.applyPlotlyTheme(target.parentNode);   // match the current theme
+        Plotly.Plots.resize(target);                  // belt and braces
+      });
+    });
+  };
+
+  window.unloadDeferredFigure = function (uid) {
+    var btn = document.getElementById("btn-" + uid);
+    var placeholder = document.getElementById("ph-" + uid);
+    var target = document.getElementById("plot-" + uid);
+
+    Plotly.purge(target);              // releases the WebGL context and cached calcdata
+    target.style.display = "none";
+    document.getElementById("unload-" + uid).style.display = "none";
+    placeholder.style.display = "";
+    btn.disabled = false;
+    btn.textContent = btn.dataset.label;
+  };
+</script>

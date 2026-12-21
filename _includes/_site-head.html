@@ -1,0 +1,141 @@
+<style>
+  /* ---------------------------------------------------------------------
+     Hero banner legibility.
+
+     Quarto paints the hero as `background-image` on .quarto-title-banner and
+     puts the title text inside it, so a bright patch of image lands straight
+     under the words. Rather than alter the images, lay a gradient scrim
+     between the two: transparent at the top, strongest at the bottom where
+     the title and subtitle sit.
+
+     --banner-scrim-rgb comes from the active palette in _themes/*.scss, so
+     the wash is the page background colour rather than generic black. The
+     fallback covers light mode, where that stylesheet is inactive.
+     --banner-scrim dials the whole effect: 0 disables it, 1 is default.
+     --------------------------------------------------------------------- */
+
+  .quarto-title-banner {
+    --banner-scrim: 1;
+    position: relative;
+    isolation: isolate;          /* keep the scrim's z-index from escaping */
+    background-position: center;
+  }
+
+  .quarto-title-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;                 /* above the background image, below the text */
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(var(--banner-scrim-rgb, 15, 20, 32), calc(0.10 * var(--banner-scrim))) 0%,
+      rgba(var(--banner-scrim-rgb, 15, 20, 32), calc(0.45 * var(--banner-scrim))) 45%,
+      rgba(var(--banner-scrim-rgb, 15, 20, 32), calc(0.86 * var(--banner-scrim))) 100%
+    );
+  }
+
+  /* Belt and braces: the shadow carries the text over any bright detail the
+     scrim leaves showing through. */
+  .quarto-title-banner .quarto-title h1.title,
+  .quarto-title-banner .quarto-title .subtitle,
+  .quarto-title-banner .quarto-title-meta-heading,
+  .quarto-title-banner .quarto-title-meta-contents {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.45),
+      0 2px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ---------------------------------------------------------------------
+     Wide display equations scroll sideways instead of spilling past the
+     prose column. overflow-x: auto shows a scrollbar only when an equation
+     is wider than its container, so equations that fit are unchanged.
+
+     Two selectors because two MathJax versions typeset the site: the pinned
+     v3 (mjx-container) on most pages, and Plotly's bundled v2 SVG output
+     (.MathJax_SVG_Display) on pages with Plotly figures. The small vertical
+     padding stops overflow-y: hidden clipping tall underbraces/integrals.
+     --------------------------------------------------------------------- */
+
+  mjx-container[display="true"],
+  .MathJax_SVG_Display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2em 0;
+  }
+</style>
+
+<script>
+  /* Start each overflowing display equation scrolled to its first symbol.
+     MathJax centres a numbered equation inside a box as wide as the column,
+     reserving room for the number on both sides, so an overflowing one
+     would otherwise open on a stretch of blank space. This finds the
+     leftmost glyph and scrolls it into view (with a small margin). It never
+     overrides a scroll position the reader has set themselves. */
+  (function () {
+    var BOXES = 'mjx-container[display="true"], .MathJax_SVG_Display';
+    var GLYPHS = 'use, path, rect, mjx-c';
+    var MARGIN = 6; // px of breathing room before the first symbol
+
+    function align() {
+      document.querySelectorAll(BOXES).forEach(function (box) {
+        if (box.scrollWidth <= box.clientWidth + 1) return;       // fits
+        if (box.dataset.userScrolled) return;                      // reader moved it
+        var boxLeft = box.getBoundingClientRect().left - box.scrollLeft;
+        var minLeft = Infinity;
+        box.querySelectorAll(GLYPHS).forEach(function (g) {
+          var r = g.getBoundingClientRect();
+          if (r.width > 0 && r.left < minLeft) minLeft = r.left;
+        });
+        if (minLeft === Infinity) return;
+        var target = Math.max(0, Math.round(minLeft - boxLeft - MARGIN));
+        box.scrollLeft = target;
+        box.dataset.autoScroll = box.scrollLeft;   // after clamping
+        if (!box.dataset.scrollHooked) {
+          box.dataset.scrollHooked = '1';
+          box.addEventListener('scroll', function () {
+            if (Math.abs(box.scrollLeft - Number(box.dataset.autoScroll)) > 2) {
+              box.dataset.userScrolled = '1';
+            }
+          }, { passive: true });
+        }
+      });
+    }
+
+    // MathJax 2 (Plotly's bundle) and 3 typeset asynchronously, and either
+    // may load after this runs; re-align whenever typesetting finishes.
+    var hooked = false;
+    function hook() {
+      var MJ = window.MathJax;
+      if (hooked || !MJ) return;
+      if (MJ.Hub && MJ.Hub.Register) {
+        hooked = true;
+        MJ.Hub.Register.MessageHook('End Process', function () { setTimeout(align, 0); });
+        MJ.Hub.Queue(align);
+      } else if (MJ.startup && MJ.startup.promise) {
+        hooked = true;
+        MJ.startup.promise.then(align);
+      }
+    }
+    window.addEventListener('load', function () {
+      hook(); align();
+      setTimeout(function () { hook(); align(); }, 1500);
+    });
+    // MathJax 2 fixes a numbered equation's box at the column width it was
+    // typeset at, so after the window narrows the equation sits off-centre
+    // in an oversized box. Re-lay it out at the new width, then re-align.
+    // (MathJax 3 lays numbered equations out responsively already.)
+    var t, lastW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        if (window.innerWidth === lastW) return;   // e.g. mobile URL bar
+        lastW = window.innerWidth;
+        var MJ = window.MathJax;
+        if (MJ && MJ.Hub && MJ.Hub.Queue) MJ.Hub.Queue(['Rerender', MJ.Hub], align);
+        else align();
+      }, 200);
+    });
+  })();
+</script>

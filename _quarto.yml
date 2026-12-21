@@ -1,0 +1,60 @@
+# The repository root is the project root, so every path maps straight onto a
+# URL: posts/index.qmd -> /posts/index.html.
+#
+# output-dir stays *inside* the project root. Pointing it outside (../_site)
+# works, but trips Quarto's guard against deleting directories outside the
+# project — it then cannot clear stale `*_files` output between builds.
+
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - assets/**
+
+website:
+  title: "Roh's Blog"
+  site-url: "https://mengarr.github.io"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: posts/index.qmd
+        text: Posts
+      - href: projects/index.qmd
+        text: Projects
+      - href: about.qmd
+        text: About
+  page-footer:
+    center: "Built with Quarto"
+
+# Shared by every page in the site. Individual pages add only what is unique
+# to them (their own header includes, for instance).
+format:
+  html:
+    code-fold: true
+    toc: true
+    toc-location: left
+    theme:
+      # ---- SWITCH THE SITE PALETTE HERE ----------------------------------
+      # Change nocturne.scss -> ember.scss. That is the whole switch: every
+      # component reads its colours from the custom properties this file
+      # exports, including the plotly figures and the WebGL scene.
+      dark: [darkly, _themes/ember.scss]   # listed first => the default
+      light: cosmo
+    mainfont: 'Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif'
+    monofont: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace'
+    fontsize: 1.05rem
+    linestretch: 1.65
+    # Quarto 1.10 defaults to MathJax 4, which does not typeset here.
+    # Pin the known-good v3 bundle.
+    include-in-header:
+      - _includes/_site-head.html
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+
+jupyter: python3
+
+execute:
+  warning: false
+  freeze: auto      # cache cell output in _freeze/; re-run only on source change

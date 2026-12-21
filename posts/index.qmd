@@ -1,0 +1,18 @@
+---
+title: "Posts"
+# subtitle: ""
+listing:
+  contents: "*.qmd"
+  type: default
+  sort: "date desc"
+  fields: [image, date, title, reading-time, description, categories]
+  image-height: "160px"
+  categories: true
+  feed: true                 # RSS at /posts/index.xml; needs website.site-url
+toc: false
+grid:
+  # This page has no TOC, so Quarto's grid would leave the left sidebar
+  # columns reserved but empty, pushing the body right of centre.
+  # The right margin keeps its default width: the categories box lives there.
+  sidebar-width: 0px
+---

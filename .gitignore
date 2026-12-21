@@ -1,0 +1,36 @@
+# --- Generated site -------------------------------------------------------
+/_site/
+
+# --- Quarto ---------------------------------------------------------------
+/.quarto/
+/site_libs/
+
+# jupyter-cache creates one of these beside every document using `cache: true`.
+# Safe to ignore: it only speeds up prose edits locally. A clean checkout still
+# renders without executing anything, because _freeze/ is committed.
+.jupyter_cache/
+
+# Stray intermediates left behind when an incremental render of a page bundle
+# fails (see README). Harmless, but they should never be committed.
+/index.html
+/*/index.html
+/*/*/index.html
+
+# Computation cache. Committing this is a deliberate choice: it lets CI build
+# the site without installing Python or re-executing any cells. Delete the
+# leading '#' to ignore it instead and always execute at build time.
+# /_freeze/
+
+# --- Python ---------------------------------------------------------------
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Editors / OS ---------------------------------------------------------
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+**/*.quarto_ipynb

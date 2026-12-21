@@ -1,0 +1,19 @@
+---
+title: "Projects"
+# subtitle: ""
+listing:
+  contents: "*/index.qmd"    # one directory per project, each its own landing page
+  type: grid
+  sort: "date desc"
+  fields: [image, date, title, description, categories]
+  image-height: "180px"
+  categories: true
+  sort-ui: false
+  filter-ui: false
+toc: false
+grid:
+  # This page has no TOC, so Quarto's grid would leave the left sidebar
+  # columns reserved but empty, pushing the body right of centre.
+  # The right margin keeps its default width: the categories box lives there.
+  sidebar-width: 0px
+---

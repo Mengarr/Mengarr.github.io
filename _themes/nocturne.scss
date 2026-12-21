@@ -1,0 +1,108 @@
+/*-- scss:defaults --*/
+
+// ===========================================================================
+// Nocturne — indigo-violet ground, the most styled of the four.
+//
+// This file is the single source of colour for the whole site. Switch themes
+// by changing the filename in _quarto.yml; nothing else needs to be touched,
+// because every component reads the custom properties exported at the bottom.
+// ===========================================================================
+
+$site-bg:        #12111c;
+$site-surface:   #1b1a29;
+$site-surface-2: #24223580;
+$site-border:    #2e2c42;
+$site-text:      #e4e2f0;
+$site-muted:     #9a97b5;
+$site-accent:    #a78bfa;
+$site-veil:      #12111ce6;
+$site-accent-hi: #c4b0fd;
+
+$site-series-1: #a78bfa;
+$site-series-2: #67e8f9;
+$site-series-3: #fb7185;
+$site-series-4: #fcd34d;
+
+// The WebGL scene. Lighter than the page so the terrain reads as an object.
+$site-scene-bg:      #161522;
+$site-scene-terrain: #4a4470;
+$site-scene-wire:    #b9a8ff;
+
+// --- Bootstrap / Bootswatch overrides -------------------------------------
+$body-bg:               $site-bg;
+$body-color:            $site-text;
+$link-color:            $site-accent;
+$link-hover-color:      $site-accent-hi;
+$border-color:          $site-border;
+
+$card-bg:               $site-surface;
+$card-border-color:     $site-border;
+$card-cap-bg:           $site-surface;
+
+$code-color:            $site-series-2;
+$code-bg:               $site-surface;
+$pre-bg:                $site-surface;
+
+$table-border-color:    $site-border;
+$hr-color:              $site-border;
+
+$navbar-dark-color:            $site-muted;
+$navbar-dark-hover-color:      $site-text;
+$navbar-dark-active-color:     $site-accent;
+$navbar-dark-brand-color:      $site-text;
+
+$input-bg:              $site-surface;
+$input-color:           $site-text;
+$input-border-color:    $site-border;
+
+
+/*-- scss:rules --*/
+
+// Exported for every non-Bootstrap component on the site: the deferred-figure
+// placeholders, the game chrome, game.js (via getComputedStyle) and the plotly
+// theme patch. Keep these names stable across palettes.
+:root {
+  --site-bg:        #{$site-bg};
+  --site-surface:   #{$site-surface};
+  --site-surface-2: #{$site-surface-2};
+  --site-border:    #{$site-border};
+  --site-text:      #{$site-text};
+  --site-muted:     #{$site-muted};
+  --site-accent:    #{$site-accent};
+  --site-accent-hi: #{$site-accent-hi};
+  --site-veil:      #{$site-veil};
+
+  // Hero-banner scrim, kept in step with the page background.
+  --banner-scrim-rgb: #{red($site-bg)}, #{green($site-bg)}, #{blue($site-bg)};
+
+  --site-series-1: #{$site-series-1};
+  --site-series-2: #{$site-series-2};
+  --site-series-3: #{$site-series-3};
+  --site-series-4: #{$site-series-4};
+
+  --site-scene-bg:      #{$site-scene-bg};
+  --site-scene-terrain: #{$site-scene-terrain};
+  --site-scene-wire:    #{$site-scene-wire};
+}
+
+// Bootswatch paints some chrome directly rather than through variables.
+body { background-color: var(--site-bg); }
+
+.navbar {
+  background-color: var(--site-surface) !important;
+  border-bottom: 1px solid var(--site-border);
+}
+
+#quarto-margin-sidebar,
+#TOC {
+  .nav-link { color: var(--site-muted); }
+  .nav-link:hover,
+  .nav-link.active { color: var(--site-accent); }
+}
+
+.callout { border-left-color: var(--site-accent); }
+
+blockquote {
+  border-left: 3px solid var(--site-border);
+  color: var(--site-muted);
+}
