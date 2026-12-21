@@ -14,6 +14,7 @@ project:
 website:
   title: "Roh's Blog"
   site-url: "https://mengarr.github.io"
+  favicon: assets/favicon.svg   # \mathbb{R}, from the AMS msbm10 font
   navbar:
     left:
       - href: index.qmd
